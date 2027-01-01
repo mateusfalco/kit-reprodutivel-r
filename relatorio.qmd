@@ -1,0 +1,92 @@
+---
+title: "Atendimentos do primeiro semestre de 2026"
+subtitle: "Relatório de exemplo com dados simulados"
+author: "Seu nome"
+date: today
+---
+
+```{r}
+#| label: preparo
+#| include: false
+library(ggplot2)
+source("R/limpar.R")
+
+brutos <- ler_brutos("dados/brutos/atendimentos.csv")
+dados <- validar(limpar(brutos))
+write_csv(dados, "dados/limpos/atendimentos.csv")
+
+n_brutos <- nrow(brutos)
+n_limpos <- nrow(dados)
+n_repetidos <- n_brutos - n_limpos
+n_sem_glicemia <- sum(is.na(dados$glicemia))
+
+verde <- "#00785C"
+laranja <- "#FF6A00"
+theme_set(
+  theme_minimal(base_size = 12) +
+    theme(panel.grid.minor = element_blank(), panel.grid.major.y = element_blank())
+)
+```
+
+::: {.callout-note appearance="simple"}
+Dados **simulados**, criados só para este template. Não use os números como referência clínica.
+:::
+
+## Resumo
+
+Dos `r n_brutos` registros recebidos, `r n_repetidos` eram repetidos. O relatório usa os **`r n_limpos` atendimentos** restantes; `r n_sem_glicemia` deles não têm glicemia válida.
+
+```{r}
+#| label: tbl-resumo
+#| tbl-cap: "Atendimentos, idade e glicemia por unidade"
+dados |>
+  group_by(Unidade = unidade) |>
+  summarise(
+    Atendimentos = n(),
+    `Idade mediana` = median(idade, na.rm = TRUE),
+    `Glicemia mediana (mg/dL)` = median(glicemia, na.rm = TRUE)
+  ) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","))
+```
+
+## Glicemia por unidade
+
+```{r}
+#| label: fig-glicemia
+#| fig-cap: "Cada ponto é um atendimento; o traço laranja marca a mediana da unidade."
+#| fig-alt: "Pontos de glicemia por unidade, com a mediana marcada em cada uma."
+#| fig-width: 7
+#| fig-height: 3.6
+set.seed(1) # o espalhamento dos pontos é aleatório; a semente o deixa reproduzível
+
+dados |>
+  filter(!is.na(glicemia)) |>
+  ggplot(aes(glicemia, reorder(unidade, glicemia, median))) +
+  geom_jitter(height = 0.18, width = 0, size = 2, alpha = 0.35, colour = verde) +
+  stat_summary(fun = median, geom = "point", shape = "|", size = 11, colour = laranja) +
+  labs(x = "Glicemia (mg/dL)", y = NULL)
+```
+
+## Atendimentos por mês
+
+```{r}
+#| label: fig-mes
+#| fig-cap: "Número de atendimentos por mês."
+#| fig-alt: "Barras com o número de atendimentos de janeiro a junho."
+#| fig-width: 7
+#| fig-height: 3
+meses <- c("jan", "fev", "mar", "abr", "mai", "jun")
+
+dados |>
+  count(mes = factor(meses[as.integer(format(data, "%m"))], levels = meses)) |>
+  ggplot(aes(mes, n)) +
+  geom_col(width = 0.6, fill = verde) +
+  geom_text(aes(label = n), vjust = -0.5) +
+  scale_y_continuous(NULL, labels = NULL, expand = expansion(c(0, 0.15))) +
+  labs(x = NULL) +
+  theme(panel.grid = element_blank())
+```
+
+## Como este relatório foi feito
+
+Os dados brutos ficam intactos em `dados/brutos`. A limpeza está em `R/limpar.R`, e as validações interrompem o relatório se algo fugir do esperado. Para gerar tudo de novo, rode `quarto render`.

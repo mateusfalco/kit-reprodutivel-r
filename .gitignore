@@ -1,0 +1,14 @@
+# Gerados pelo código
+dados/limpos/*
+!dados/limpos/.gitkeep
+relatorio.html
+*_files/
+/.quarto/
+
+# Ambiente e sistema
+.DS_Store
+.Rproj.user/
+.Rhistory
+.RData
+
+**/*.quarto_ipynb

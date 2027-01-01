@@ -1,0 +1,13 @@
+project:
+  type: default
+  render:
+    - relatorio.qmd
+
+lang: pt
+
+format:
+  html:
+    embed-resources: true
+    toc: true
+    code-fold: true
+    code-summary: "Ver código"

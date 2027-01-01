@@ -70,3 +70,5 @@ Para congelar as versões dos pacotes, rode `renv::init()` no R e versione o `re
 ---
 
 Material gratuito da [GENOBit Academy](https://genobit.net/academy/) · academy@genobit.net
+
+Código sob a [licença MIT](LICENSE): use, adapte e compartilhe, mantendo o crédito.
